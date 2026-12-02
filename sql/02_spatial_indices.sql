@@ -1,5 +1,9 @@
-CREATE INDEX IF NOT EXISTS idx_utrecht_roads_geometry
-ON public.utrecht_roads 
-USING GIST (geometry);
+CREATE INDEX IF NOT EXISTS idx_raw_edges_geom     ON raw.edges     USING GIST (geometry);
+CREATE INDEX IF NOT EXISTS idx_raw_nodes_geom     ON raw.nodes     USING GIST (geometry);
+CREATE INDEX IF NOT EXISTS idx_raw_hospitals_geom ON raw.hospitals USING GIST (geometry);
 
-ANALYZE public.utrecht_roads; 
+CREATE INDEX IF NOT EXISTS idx_raw_edges_u    ON raw.edges (u);
+CREATE INDEX IF NOT EXISTS idx_raw_edges_v    ON raw.edges (v);
+CREATE INDEX IF NOT EXISTS idx_raw_nodes_osmid ON raw.nodes (osmid);
+
+ANALYZE raw.edges; ANALYZE raw.nodes; ANALYZE raw.hospitals;
