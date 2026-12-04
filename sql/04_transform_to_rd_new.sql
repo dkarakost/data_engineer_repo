@@ -30,3 +30,10 @@ CREATE INDEX ON clean.edges     USING GIST (geom);
 CREATE INDEX ON clean.nodes     USING GIST (geom);
 CREATE INDEX ON clean.hospitals USING GIST (geom);
 ANALYZE clean.edges; ANALYZE clean.nodes; ANALYZE clean.hospitals;
+
+ALTER TABLE clean.hospitals ADD COLUMN IF NOT EXISTS has_er boolean DEFAULT false;
+UPDATE clean.hospitals SET has_er = false;
+UPDATE clean.hospitals SET has_er = true
+WHERE name IN ('Universitair Medisch Centrum Utrecht',
+               'Diakonessenhuis',
+               'Sint Antonius Ziekenhuis Utrecht');
