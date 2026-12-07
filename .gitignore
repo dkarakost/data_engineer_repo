@@ -17,3 +17,6 @@ cache/
 
 # ignore big files 
 *Location_data/
+
+# ignre environment files 
+*.env

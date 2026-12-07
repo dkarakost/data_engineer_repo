@@ -39,7 +39,6 @@ SELECT n.osm_id,
 FROM best b
 JOIN clean.nodes n ON n.osm_id = b.start_vid;
 
-
 -- 3. Index and statistics
 CREATE INDEX idx_nnh_geom ON results.node_nearest_hospital USING GIST (geom);
 CREATE INDEX idx_nnh_time ON results.node_nearest_hospital (travel_time_min);
