@@ -32,9 +32,83 @@
             padding: 10px;
             border-radius: 6px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            max-width: 260px;
+        }
+        #stats h3 {
+            margin-top: 0;
         }
         #stats-content {
             white-space: pre-line;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        #legend{
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            z-index: 1;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #legend h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+
+        }
+        .legend-item{
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+
+        }
+        .legend-circle {
+            width: 13px;
+            height: 13px;
+            background: #d62728;
+            border: 2px solid white;
+            outline: 1px solid #555;
+            border-radius: 50%;
+        }
+
+        .legend-box {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #1a4d80;
+        }
+        .green {
+            background: #2ca02c;
+        }
+
+        .yellow {
+            background: #f2c200;
+        }
+
+        .orange {
+            background: #ff7f0e;
+        }
+        #north-arrow {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            z-index: 1;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            font-weight: bold;
+        }
+
+        #north-arrow .arrow {
+            font-size: 28px;
+            color: #222;
+            line-height: 1.2;
+            transform-origin: center;
         }
 
     </style>
@@ -45,18 +119,45 @@
     <!--Add the map container-->
     <div id = "map"></div>
 
-    <div id = "stats">
+    <div id="stats">
         <h3>Accessibility Statistics</h3>
-        <div id = "stats-content">
-        </div>
-        <label for = "minutes">Travel time:</label>
 
-        <select id = "minutes">
-            <option value="5">5 minutes</option>
-            <option value="8" selected>8 minutes</option>
-            <option value="10">10 minutes</option>
-        </select>
+        <div id="stats-content">
+            Loading statistics...
+        </div>
+
+        <hr>
     </div>
+
+    <div id="legend">
+        <h3>Map Legend</h3>
+
+        <div class="legend-item">
+            <span class="legend-circle"></span>
+            <span>Hospitals</span>
+        </div>
+
+        <div class="legend-item">
+            <span class="legend-box green"></span>
+            <span>5-minute service area</span>
+        </div>
+
+        <div class="legend-item">
+            <span class="legend-box yellow"></span>
+            <span>8-minute service area</span>
+        </div>
+
+        <div class="legend-item">
+            <span class="legend-box orange"></span>
+            <span>10-minute service area</span>
+        </div>
+    </div>
+
+    <div id = "north-arrow">
+        <span>N</span>
+        <div class="arrow">▲</div>
+    </div>
+
     <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 
     <script>
@@ -174,6 +275,12 @@
             }
         })
 
+    });
+
+    map.on("rotate", () => {
+        const arrow = document.querySelector("#north-arrow .arrow");
+
+        arrow.style.transform = `rotate(${-map.getBearing()}deg)`;
     });
 
     </script>
