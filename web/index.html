@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang = "en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Utrecht Map</title>
+
+    <!--Load the Map libre CSS-->
+    <link rel="stylesheet" 
+    href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"
+    />
+
+    <style>
+        html,body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        #stats {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+    </style>
+
+</head>
+<body>
+    <!--Add the map MapLibre CSS library-->
+    <!--Add the map container-->
+    <div id = "map"></div>
+
+    <div id = "stats">
+        <h3>Accessibility Statistics</h3>
+        <div id = "stats-content">
+        </div>
+    </div>
+    <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+
+    <script>
+    
+    //define the API 
+    const API = "http://127.0.0.1:8000";
+
+    //create the basemap 
+    const mapstyle = {
+        //maplibre style specification version
+        version: 8,
+        //data source
+        sources: {
+            // source name in this case is OpenStreeMap
+            osm: {
+                // the type of the image tiles
+                type: "raster",
+                // the url for the tiles 
+                tiles: [
+                    "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                ],
+                tileSize: 256,
+                attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+
+            }
+        },
+        // definition of the layers 
+        layers: [
+            {
+                id: "osm",
+                type: "raster",
+                // which source the layer is using
+                source: "osm"
+            }
+        ]
+    };
+
+    // CREATE THE MAP 
+    const map = new maplibregl.Map({
+        // define the position of the map 
+        container: "map",
+        //which map style to use
+        style: mapstyle,
+        // starting coordinates
+        center: [5.12, 52.09],
+        // and the zoom level
+        zoom: 11
+    });
+
+    //add zoom and rotation controls 
+    map.addControl(
+        new maplibregl.NavigationControl(),
+        "top-right"
+    );
+    // Connexting the FastAPI and adding the hospitals
+    // Add the data from the API as soon as the map is ready
+    map.on("load", async() => {
+        //Request data from FASTAPI
+        const response = await fetch(API + "/hospitals");
+        //convert the response into JSON
+        const hospitals = await response.json();
+        
+        //Request dataa from the FASTAPI from the stats
+        const statsResponse  = await fetch(API + "/stats?threshold=8");
+        //
+        const stats = await statsResponse.json();
+
+        const statsContent = document.getElementById("stats-content");
+
+        statsContent.textContent = `Nodes reached: ${stats.nodes_reached}`;
+
+        // Add the hospital data to the mapLibre
+        map.addSource("hospitals", {
+            type: "geojson",
+            data: hospitals
+        });
+
+        // desplay the data 
+        map.addLayer({
+            id: "hospitals",
+            type: "circle", 
+            source: "hospitals",
+            paint:{
+                "circle-radius": 9,
+                "circle-color": "#d62728",
+                "circle-stroke-width": 2,
+                "circle-stroke-color": "#ffffff"
+            }
+        });
+    });
+
+    </script>
+</body>
+
+
+
+
+</html>
